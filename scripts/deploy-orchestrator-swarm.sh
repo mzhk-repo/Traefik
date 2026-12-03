@@ -156,6 +156,15 @@ deploy_swarm() {
     exit 1
   fi
 
+  local tunnel_subnet
+  export TUNNEL_NET_NAME="${TUNNEL_NET_NAME:-tunnel-net}"
+  tunnel_subnet="$(docker network inspect "${TUNNEL_NET_NAME}" --format '{{(index .IPAM.Config 0).Subnet}}')"
+  if [[ -z "${tunnel_subnet}" ]]; then
+    log "ERROR: tunnel network subnet is unavailable"
+    exit 1
+  fi
+  export TUNNEL_NET_TRUST_SUFFIX=",${tunnel_subnet}"
+
   if [[ ! -f "${ENV_FILE}" ]]; then
     if [[ -f ".env" ]]; then
       ENV_FILE=".env"

@@ -17,6 +17,10 @@ services:
       - --
     env_file: !reset []
     environment: []
+    networks:
+      - proxy-net
+      - tunnel-net
+      - drupal-net
     secrets:
       - source: app_env_payload
         target: app_env_payload
@@ -35,3 +39,11 @@ secrets:
   app_env_payload:
     external: true
     name: ${TRAEFIK_APP_ENV_PAYLOAD_SECRET_NAME}
+
+networks:
+  tunnel-net:
+    external: true
+    name: ${TUNNEL_NET_NAME:-tunnel-net}
+  drupal-net:
+    external: true
+    name: ${DRUPAL_STG_INGRESS_NETWORK:-drupal-net}

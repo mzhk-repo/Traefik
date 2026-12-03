@@ -68,3 +68,19 @@
 - **Context:** Swarm rejected Traefik tasks after the host upgrade because `/etc/timezone` was absent.
 - **Change:** Removed the `/etc/timezone` bind mount; the existing read-only `/etc/localtime` mount remains.
 - **Verification:** The host's `/etc/localtime` points to `Europe/Kyiv`. Deployment and runtime acceptance remain pending.
+
+# 2026-12-03 — Add a dedicated cloudflared transit network
+
+- **Context:** Forwarded headers from cloudflared must reach Traefik without trusting the shared backend network.
+- **Change:** Connect Swarm Traefik to the external tunnel network; derive its CIDR during orchestrated deployment and add it to the existing forwarded-header trust range.
+- **Verification:** Compose rendering and ShellCheck passed; the live service converged and became healthy. Existing DSpace, Grafana and OpenCloud HTTP responses matched their pre-change values.
+- **Risks:** Production ingress has one replica. The external tunnel network must exist before later Swarm deployments; retain the existing trusted range until separately reviewed.
+- **Rollback:** Restore the previous service specification and revert the network, trust and orchestrator changes after coordinating with cloudflared.
+
+# 2026-12-03 — Add isolated Drupal staging ingress
+
+- **Context:** Drupal staging requires a dedicated trusted Traefik-to-Nginx network.
+- **Change:** Connect Swarm Traefik to the external Drupal staging ingress overlay in addition to its existing networks.
+- **Verification:** Compose rendering passed; the live Traefik task became healthy and existing DSpace, Grafana and OpenCloud routes retained their baseline HTTP responses.
+- **Risks:** The external staging ingress network must exist on later deployments; Traefik has one replica.
+- **Rollback:** Detach Traefik from the staging ingress network and revert the compose and documentation changes after coordinating with Drupal staging.

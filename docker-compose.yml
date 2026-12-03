@@ -24,7 +24,7 @@ services:
       - "--entrypoints.web.transport.respondingtimeouts.readtimeout=5m"
       - "--entrypoints.metrics.address=:8082"
       - "--entrypoints.web.forwardedHeaders.insecure=false"
-      - "--entrypoints.web.forwardedHeaders.trustedIPs=${DSPACENET_SUBNET:-172.23.0.0/16}"
+      - "--entrypoints.web.forwardedHeaders.trustedIPs=${DSPACENET_SUBNET:-172.23.0.0/16}${TUNNEL_NET_TRUST_SUFFIX:-}"
       - "--metrics.prometheus=true"
       - "--metrics.prometheus.entryPoint=metrics"
       - "--metrics.prometheus.addEntryPointsLabels=true"

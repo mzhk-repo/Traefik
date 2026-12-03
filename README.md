@@ -6,7 +6,7 @@
 
 `Cloudflare Tunnel -> Traefik -> dspace-angular / dspace`
 
-Стек працює в зовнішній Docker-мережі `proxy-net`. Traefik не публікує HTTP entrypoint на host-порт; Cloudflare Tunnel має бути підключений до тієї ж Docker-мережі та звертатися до Traefik напряму як до Docker-сервісу.
+The Swarm service joins `proxy-net` for existing backends, external `tunnel-net` for cloudflared, and external `drupal-net` for Drupal staging. The HTTP entrypoint is not published on the host; cloudflared reaches `http://traefik:80` over `tunnel-net`. The Swarm deploy orchestrator discovers the transit network subnet and adds it to the existing forwarded-header trust range. Set `TUNNEL_NET_NAME` and `DRUPAL_STG_INGRESS_NETWORK` consistently when using different names; both networks must exist before deployment.
 
 ## OpenCloud integration
 
