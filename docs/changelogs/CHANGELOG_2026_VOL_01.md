@@ -84,3 +84,9 @@
 - **Verification:** Compose rendering passed; the live Traefik task became healthy and existing DSpace, Grafana and OpenCloud routes retained their baseline HTTP responses.
 - **Risks:** The external staging ingress network must exist on later deployments; Traefik has one replica.
 - **Rollback:** Detach Traefik from the staging ingress network and revert the compose and documentation changes after coordinating with Drupal staging.
+
+# 2026-12-04 — Move deploy orchestrator temp manifests out of repo with EXIT cleanup
+
+- **Context:** `scripts/deploy-orchestrator-swarm.sh` created temporary `.traefik.env.rendered.*`, `.traefik.stack.raw.*.yml`, and `.traefik.stack.deploy.*.yml` files inside the repository root and used a `RETURN` trap, leaving untracked manifests in the repo on failure (`exit` / `set -e`).
+- **Change:** Moved all temporary orchestrator files into a private `mktemp -d` (`chmod 700`) directory outside the repo cleaned up by an `EXIT` trap, added ignore patterns to `.gitignore`, and removed the leftover manifest files from the workspace.
+- **Verification:** `bash -n`, `shellcheck`, `ORCHESTRATOR_MODE=noop`, and a simulated `ORCHESTRATOR_MODE=swarm` failure test with custom `TMPDIR` passed with zero leftover files.

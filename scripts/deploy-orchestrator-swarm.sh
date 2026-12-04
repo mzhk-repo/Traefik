@@ -8,6 +8,13 @@ MODE="${ORCHESTRATOR_MODE:-noop}"
 STACK_NAME="${STACK_NAME:-traefik}"
 ENV_FILE="${ORCHESTRATOR_ENV_FILE:-/tmp/env.decrypted}"
 VERSIONED_ENV_FILE=""
+WORK_TMP_DIR=""
+
+cleanup() {
+  rm -rf "${WORK_TMP_DIR:-}"
+}
+
+trap cleanup EXIT
 
 log() {
   printf '[deploy-orchestrator] %s\n' "$*"
@@ -120,9 +127,9 @@ render_versioned_env_secrets() {
     exit 1
   fi
 
-  VERSIONED_ENV_FILE="$(mktemp "${PROJECT_ROOT}/.${STACK_NAME}.env.rendered.XXXXXX")"
-  chmod 600 "${VERSIONED_ENV_FILE}"
+  VERSIONED_ENV_FILE="${WORK_TMP_DIR}/${STACK_NAME}.env.rendered"
   cp "${ENV_FILE}" "${VERSIONED_ENV_FILE}"
+  chmod 600 "${VERSIONED_ENV_FILE}"
 
   log "Rendering versioned Docker secrets from env payload"
   if [[ ! -x "${render_script}" ]]; then
@@ -143,9 +150,10 @@ deploy_swarm() {
 
   compose_file="$(detect_compose_file)"
   swarm_file="docker-compose.swarm.yml"
-  raw_manifest="$(mktemp "${PROJECT_ROOT}/.${STACK_NAME}.stack.raw.XXXXXX.yml")"
-  deploy_manifest="$(mktemp "${PROJECT_ROOT}/.${STACK_NAME}.stack.deploy.XXXXXX.yml")"
-  trap 'rm -f "${raw_manifest:-}" "${deploy_manifest:-}" "${VERSIONED_ENV_FILE:-}"' RETURN
+  WORK_TMP_DIR="$(mktemp -d)"
+  chmod 700 "${WORK_TMP_DIR}"
+  raw_manifest="${WORK_TMP_DIR}/${STACK_NAME}.stack.raw.yml"
+  deploy_manifest="${WORK_TMP_DIR}/${STACK_NAME}.stack.deploy.yml"
 
   if [[ -z "${compose_file}" ]]; then
     log "ERROR: compose file not found (expected docker-compose.yaml|yml)"

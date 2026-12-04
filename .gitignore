@@ -5,3 +5,6 @@
 archive
 *.decrypted~env.*.enc
 chat.json
+.*.env.rendered.*
+.*.stack.raw.*.yml
+.*.stack.deploy.*.yml
